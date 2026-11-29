@@ -93,7 +93,7 @@ final class NewPipeMigrationTests: XCTestCase {
         let plan = try LibraryTransfer.preview(try zip(Data(contentsOf: file)))
         // Only history entries count; the 19-second video at 15 s is too close to its end to resume.
         XCTAssertEqual(plan.positions, [ImportedPosition(videoID: "11-9ZaYiTPE", seconds: 123.456, duration: 600)])
-        XCTAssertTrue(plan.summary.contains("1 resume positions"))
+        XCTAssertTrue(plan.summary.contains("1 resume position"))
 
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
