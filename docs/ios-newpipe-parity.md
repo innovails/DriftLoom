@@ -134,7 +134,7 @@ opens it; rotating back to portrait closes it only when rotation opened it; app-
 subtitles are hosted in its content overlay. Restoring from PiP reopens the player. Verified on the iPhone 7:
 PiP starts from the inline player, fullscreen shows Apple's controls; the simulator doesn't support PiP.
 
-New-video notifications: BGAppRefreshTask `net.driftloom.app.feedRefresh`, scheduled when the app goes to the
+New-video notifications: BGAppRefreshTask `com.innovails.driftloom.feedRefresh`, scheduled when the app goes to the
 background (earliest 30 minutes later; iOS chooses the time). It fetches up to 150 subscriptions' RSS/SoundCloud
 feeds four at a time. The first check only records the feed; later checks announce unseen uploads from the last
 three days. Verified: scheduling is accepted on the iPhone 7 (the simulator rejects BGTaskScheduler), the check and
