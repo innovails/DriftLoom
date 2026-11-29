@@ -21,7 +21,7 @@ class SourceTests(unittest.TestCase):
         self.ipa = self.root / "DriftLoom-1.0.1.ipa"
         self.metadata = {"CFBundleIdentifier": source.BUNDLE_ID, "CFBundleShortVersionString": "1.0.1",
                          "CFBundleVersion": "2", "MinimumOSVersion": "15.0", "DTPlatformName": "iphoneos",
-                         "DriftLoomSharedAppGroup": "group.net.driftloom.app.shared"}
+                         "DriftLoomSharedAppGroup": "group.com.innovails.driftloom.shared"}
         with zipfile.ZipFile(self.ipa, "w") as archive:
             archive.writestr("Payload/DriftLoom.app/Info.plist", plistlib.dumps(self.metadata))
         self.args = argparse.Namespace(ipa=self.ipa, adp_dir=None, base_url="https://downloads.driftloom.test/releases/v1.0.1",
