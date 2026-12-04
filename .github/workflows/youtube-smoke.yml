@@ -1,0 +1,37 @@
+name: YouTube extraction smoke
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode
+        run: |
+          XCODE="$(printf '%s\n' /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+      - name: Build tests
+        run: swift build --package-path iosApp/Playback -c release --build-system native --build-tests
+      - name: Live extraction (retry once)
+        env:
+          DRIFTLOOM_LIVE_SMOKE: '1'
+        run: |
+          run() { swift test --package-path iosApp/Playback -c release --build-system native --skip-build --filter YouTubeLiveSmokeTests 2>&1 | tee smoke.log; }
+          if run; then status=pass; else echo "::warning::first attempt failed, retrying in 60s"; sleep 60; run && status=pass || status=fail; fi
+          {
+            if [ "$status" = pass ]; then echo "## ✅ YouTube extraction smoke passed"; else echo "## ❌ YouTube extraction is broken"; echo "Both attempts failed. YouTube likely changed something; check Vendor/YouTubeKit."; fi
+            echo; echo '```'; grep -E 'LIVE-SMOKE|error:' smoke.log | cut -c1-400 | tail -20; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" = pass ]
