@@ -94,7 +94,7 @@ struct ContentView: View {
         }
         .onOpenURL { url in openLink(url) }
         .modifier(CrashReportPrompt(inbox: .shared))
-        .onReceive(NotificationCenter.default.publisher(for: .driftLoomOpenLink)) { if let url = $0.object as? URL { openLink(url) } }
+        .modifier(OpenLinkReceiver(onOpen: openLink))
         .onReceive(NotificationCenter.default.publisher(for: .driftLoomOpenFeed)) { _ in
             expanded = false; dismissKeyboard(); linkedPage = nil; tab = .subscriptions; subscriptionsPage = .feed
         }
@@ -270,6 +270,17 @@ struct MiniPlayer: View {
                 }.accessibilityLabel(playback.phase == .playing ? "Pause" : "Play")
                 Button(action: onStop) { Image(systemName: "xmark").frame(width: 40, height: 52) }.accessibilityLabel("Close player")
             }.padding(.leading, 8).background(Color(.secondarySystemBackground))
+        }
+    }
+}
+
+private struct OpenLinkReceiver: ViewModifier {
+    let onOpen: (URL) -> Void
+
+    func body(content: Content) -> some View {
+        content.onReceive(NotificationCenter.default.publisher(for: .driftLoomOpenLink)) { (note: Notification) in
+            guard let url = note.object as? URL else { return }
+            onOpen(url)
         }
     }
 }
