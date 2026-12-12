@@ -1,0 +1,5 @@
+{"type":"session_rebound","value":{"reason":"startup"},"at":"2026-12-01T09:58:49.334Z"}
+{"type":"session_waiting_for_load","value":{"reason":"startup"},"at":"2026-12-01T09:58:49.339Z"}
+{"type":"state","value":{"goal":null,"list":[],"loop":null,"mainModelRecovery":null,"lastModelRef":"litellm/litellm/claude-opus-5.5","lastCompactionAt":null,"postCompactRecovery":null,"supervisorPausedAt":null,"loadHoldAt":null,"lastOutcome":null},"at":"2026-12-01T09:59:04.665Z"}
+{"type":"context_usage_sample","value":{"goalId":null,"provider":"litellm","model":"litellm/claude-opus-5.5","providerUsage":{"inputTokens":1503,"outputTokens":1076,"cacheReadTokens":43865,"cacheWriteTokens":0,"totalTokens":46444},"contextUsage":{"tokens":46444,"contextWindow":200000,"percent":23.222}},"at":"2026-12-01T10:01:59.167Z"}
+{"type":"session_shutdown","value":{"reason":"quit"},"at":"2026-12-01T10:28:50.751Z"}
