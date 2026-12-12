@@ -1078,22 +1078,6 @@
         }
       }
     },
-    "Audio · SoundCloud stream": {
-      "localizations": {
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Áudio · stream do SoundCloud"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудіо · потік SoundCloud"
-          }
-        }
-      }
-    },
     "Bookmarked": {
       "extractionState": "manual",
       "localizations": {
@@ -2229,22 +2213,6 @@
         }
       }
     },
-    "SoundCloud stopped the download. Retry to get a fresh link.": {
-      "localizations": {
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O SoundCloud interrompeu o download. Tente de novo para obter um link novo."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SoundCloud зупинив завантаження. Повторіть, щоб отримати нове посилання."
-          }
-        }
-      }
-    },
     "SoundCloud track": {
       "localizations": {
         "pt": {
@@ -2773,38 +2741,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Плейлист завеликий, щоб його відкрити."
-          }
-        }
-      }
-    },
-    "SoundCloud protects this track with DRM, so it can't be saved for offline playback.": {
-      "localizations": {
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O SoundCloud protege esta faixa com DRM, por isso ela não pode ser salva para ouvir offline."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SoundCloud захищає цей трек DRM, тому його не можна зберегти для прослуховування офлайн."
-          }
-        }
-      }
-    },
-    "This track is too large to save.": {
-      "localizations": {
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta faixa é grande demais para salvar."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Трек завеликий, щоб його зберегти."
           }
         }
       }
