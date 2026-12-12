@@ -15,7 +15,7 @@ extension Notification.Name {
 @MainActor
 final class FeedRefresher {
     static let shared = FeedRefresher()
-    static let taskID = "com.innovails.driftloom.feedRefresh"
+    static let taskID = "net.driftloom.app.feedRefresh"
     private let stateKey = "feedCheckState"
 
     /// Must run before the app finishes launching.

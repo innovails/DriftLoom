@@ -9,8 +9,8 @@ import Network
 @MainActor
 final class DownloadManager: ObservableObject {
     static let shared = DownloadManager()
-    static let fileSessionID = "com.innovails.driftloom.download.files"
-    static let hlsSessionID = "com.innovails.driftloom.download.hls"
+    static let fileSessionID = "net.driftloom.app.download.files"
+    static let hlsSessionID = "net.driftloom.app.download.hls"
     let library: DownloadLibrary
     private let bridge: DownloadDelegate
     private var files: URLSession!
@@ -132,6 +132,31 @@ final class DownloadManager: ObservableObject {
                 try Task.checkCancellation()
                 await self?.saveSubtitles(record, transfer: transfer)
                 guard let self, var current = self.matching(transfer), current.state == .preparing else { return }
+                if record.item.isSoundCloud {
+                    // A foreground transfer: SoundCloud's segments are joined into one file as they arrive.
+                    current.state = .downloading
+                    guard self.library.update(current) else { return }
+                    // Keep going briefly in the background; if iOS ends that time, stop cleanly so the
+                    // job, its Live Activity and its notification say what happened instead of stalling.
+                    var background = UIBackgroundTaskIdentifier.invalid
+                    background = UIApplication.shared.beginBackgroundTask(withName: "SoundCloud download") { [weak self] in
+                        self?.preparations[id]?.cancel(); self?.preparations[id] = nil
+                        self?.failed(transfer, message: String(localized: "Interrupted while DriftLoom was in the background. Retry to continue."))
+                        UIApplication.shared.endBackgroundTask(background); background = .invalid
+                    }
+                    defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+                    let configuration = URLSessionConfiguration.ephemeral
+                    configuration.allowsCellularAccess = record.network != .wifiOnly
+                    configuration.waitsForConnectivity = true; configuration.httpCookieStorage = nil; configuration.urlCache = nil
+                    let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("DriftLoom/Media")
+                    let file = try await SoundCloudDownload.save(playlist: source.url, directory: directory, baseName: id.uuidString + "-" + UUID().uuidString,
+                                                                 session: URLSession(configuration: configuration)) { [weak self] value in
+                        Task { @MainActor in self?.progress(transfer, value: value) }
+                    }
+                    await self.completed(transfer, location: file, hls: false)
+                    if self.records.first(where: { $0.id == id })?.transferID == record.transferID { self.preparations[id] = nil }
+                    return
+                }
                 var tasks: [URLSessionTask] = []
                 if source.choice.kind == .merged, let audioURL = source.audioURL {
                     let session = record.network == .wifiOnly ? self.wifiFiles! : self.files!

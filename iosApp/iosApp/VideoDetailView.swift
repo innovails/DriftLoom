@@ -249,11 +249,8 @@ struct VideoDetailView: View {
                         NotificationCenter.default.post(name: .driftLoomAddToPlaylist, object: item)
                     }
                     let downloaded = downloads.records.contains { $0.item.contentID == item.contentID && downloads.localURL($0) != nil }
-                    // SoundCloud tracks are streamed only: no download entry at all.
-                    if !item.isSoundCloud {
-                        detailAction(downloaded ? "Downloaded" : "Download", symbol: downloaded ? "checkmark.circle.fill" : "arrow.down.circle") { downloading = true }
-                            .disabled(downloaded).accessibilityIdentifier("detailDownload")
-                    }
+                    detailAction(downloaded ? "Downloaded" : "Download", symbol: downloaded ? "checkmark.circle.fill" : "arrow.down.circle") { downloading = true }
+                        .disabled(downloaded).accessibilityIdentifier("detailDownload")
                 }
             }
         }.padding(12)
