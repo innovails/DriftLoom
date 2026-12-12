@@ -203,6 +203,11 @@ final class SoundCloudDownloadTests: XCTestCase {
                     "#EXTM3U\n#EXT-X-MAP:URI=\"https://evil.test/init.mp4\"\na.m4s\n"] {
             XCTAssertThrowsError(try SoundCloudDownload.parse(bad, base: base), bad)
         }
+        // SoundCloud's licensed tracks are FairPlay: no downloadable stream, and the message must say why.
+        let fairPlay = "#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://abc\",KEYFORMAT=\"com.apple.streamingkeydelivery\"\na.m4s\n"
+        XCTAssertThrowsError(try SoundCloudDownload.parse(fairPlay, base: base)) { error in
+            XCTAssertTrue(error.localizedDescription.contains("DRM"), error.localizedDescription)
+        }
     }
     func testSavingJoinsMapAndSegmentsInOrderAndCleansUpOnFailure() async throws {
         let configuration = URLSessionConfiguration.ephemeral
