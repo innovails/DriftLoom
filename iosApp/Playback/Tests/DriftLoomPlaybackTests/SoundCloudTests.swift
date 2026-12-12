@@ -115,9 +115,9 @@ final class SoundCloudLibraryTests: XCTestCase {
         let downloads = DownloadLibrary(fileURL: directory.appendingPathComponent("downloads.json"))
         XCTAssertTrue(downloads.add(DownloadRecord(item: track, choice: DownloadChoice(id: "soundcloud", name: "Audio · SoundCloud stream", kind: .audio))))
     }
-    func testSoundCloudTracksOfferOneAudioFileDownloadChoice() async throws {
-        let choices = try await YouTubeDownloadResolver().choices(videoID: "sc:417474360")
-        XCTAssertEqual(choices.map(\.kind), [.audio])
+    func testSoundCloudTracksAreNotDownloadable() async throws {
+        do { _ = try await YouTubeDownloadResolver().choices(videoID: "sc:417474360"); XCTFail("SoundCloud tracks are no longer offered for saving") }
+        catch {}
         do { _ = try await YouTubeDownloadResolver().choices(videoID: "sc:user:1"); XCTFail("Users can't be downloaded") } catch {}
     }
 }
@@ -170,58 +170,5 @@ final class SoundCloudClientTests: XCTestCase {
             _ = try await client.nextPage(BrowseCursor(token: "https://evil.test/next", clientVersion: "soundcloud", isSearch: false))
             XCTFail("Cursors must stay on SoundCloud's API host")
         } catch {}
-    }
-}
-
-private final class SegmentStub: URLProtocol, @unchecked Sendable {
-    nonisolated(unsafe) static var failing: String?
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func startLoading() {
-        let url = request.url!
-        let name = url.lastPathComponent
-        let body: Data
-        switch name {
-        case "playlist.m3u8": body = Data("#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"init.mp4?sig=1\"\n#EXTINF:10,\ndata000.m4s?sig=1\n#EXTINF:5,\nhttps://cdn.media-streaming.soundcloud.cloud/x/data001.m4s\n#EXT-X-ENDLIST\n".utf8)
-        default: body = Data(name.utf8)
-        }
-        let status = name == Self.failing ? 403 : 200
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: body); client?.urlProtocolDidFinishLoading(self)
-    }
-    override func stopLoading() {}
-}
-
-final class SoundCloudDownloadTests: XCTestCase {
-    private let base = URL(string: "https://playback.media-streaming.soundcloud.cloud/abc/aac_96k/playlist.m3u8")!
-    func testPlaylistParsingResolvesRelativeLinksAndRejectsUnsafePlaylists() throws {
-        let playlist = try SoundCloudDownload.parse("#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:10,\ndata000.m4s\n", base: base)
-        XCTAssertEqual(playlist.map?.lastPathComponent, "init.mp4"); XCTAssertEqual(playlist.segments.map(\.lastPathComponent), ["data000.m4s"])
-        XCTAssertNil(try SoundCloudDownload.parse("#EXTM3U\n#EXTINF:10,\nhttps://cf-hls-media.sndcdn.com/media/1.mp3\n", base: base).map)
-        for bad in ["not a playlist", "#EXTM3U\n", "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"k\"\na.m4s\n",
-                    "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nvariant.m3u8\n", "#EXTM3U\nhttps://evil.test/a.m4s\n",
-                    "#EXTM3U\n#EXT-X-MAP:URI=\"https://evil.test/init.mp4\"\na.m4s\n"] {
-            XCTAssertThrowsError(try SoundCloudDownload.parse(bad, base: base), bad)
-        }
-        // SoundCloud's licensed tracks are FairPlay: no downloadable stream, and the message must say why.
-        let fairPlay = "#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://abc\",KEYFORMAT=\"com.apple.streamingkeydelivery\"\na.m4s\n"
-        XCTAssertThrowsError(try SoundCloudDownload.parse(fairPlay, base: base)) { error in
-            XCTAssertTrue(error.localizedDescription.contains("DRM"), error.localizedDescription)
-        }
-    }
-    func testSavingJoinsMapAndSegmentsInOrderAndCleansUpOnFailure() async throws {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [SegmentStub.self]
-        let session = URLSession(configuration: configuration)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        SegmentStub.failing = nil
-        let file = try await SoundCloudDownload.save(playlist: base, directory: directory, baseName: "track", session: session) { _ in }
-        XCTAssertEqual(file.lastPathComponent, "track.m4a")
-        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "init.mp4data000.m4sdata001.m4s")
-        SegmentStub.failing = "data001.m4s"
-        do { _ = try await SoundCloudDownload.save(playlist: base, directory: directory, baseName: "broken", session: session) { _ in }; XCTFail("A refused segment must fail") }
-        catch {}
-        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("broken.m4a").path), "Partial files are removed")
     }
 }
