@@ -373,6 +373,8 @@ public enum SoundCloudDownload {
         public let segments: [URL]
     }
     static let mediaHosts = ["soundcloud.cloud", "sndcdn.com"]
+    /// Shown instead of a download for a licensed track: its FairPlay key never leaves the playback pipeline.
+    public static let drmMessage = L("SoundCloud protects this track with DRM, so it can't be saved for offline playback.")
 
     static func trusted(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
@@ -384,7 +386,7 @@ public enum SoundCloudDownload {
         var map: URL?, segments: [URL] = []
         for raw in text.split(whereSeparator: \.isNewline) {
             let line = raw.trimmingCharacters(in: .whitespaces)
-            if line.hasPrefix("#EXT-X-KEY"), !line.contains("METHOD=NONE") { throw BrowseError.unavailable(L("This track is encrypted and can't be saved.")) }
+            if line.hasPrefix("#EXT-X-KEY"), !line.contains("METHOD=NONE") { throw BrowseError.unavailable(drmMessage) }
             if line.hasPrefix("#EXT-X-STREAM-INF") { throw BrowseError.unsupportedResponse }
             if line.hasPrefix("#EXT-X-MAP:"), let start = line.range(of: "URI=\""), let end = line[start.upperBound...].firstIndex(of: "\"") {
                 map = URL(string: String(line[start.upperBound..<end]), relativeTo: base)?.absoluteURL
