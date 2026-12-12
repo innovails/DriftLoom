@@ -9,8 +9,8 @@ import Network
 @MainActor
 final class DownloadManager: ObservableObject {
     static let shared = DownloadManager()
-    static let fileSessionID = "net.driftloom.app.download.files"
-    static let hlsSessionID = "net.driftloom.app.download.hls"
+    static let fileSessionID = "com.innovails.driftloom.download.files"
+    static let hlsSessionID = "com.innovails.driftloom.download.hls"
     let library: DownloadLibrary
     private let bridge: DownloadDelegate
     private var files: URLSession!

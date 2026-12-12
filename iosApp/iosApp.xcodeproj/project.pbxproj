@@ -554,7 +554,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "net.driftloom.app.DriftLoom$(BUNDLE_ID_SUFFIX).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.innovails.driftloom$(BUNDLE_ID_SUFFIX).Share";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -580,7 +580,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "net.driftloom.app.DriftLoom$(BUNDLE_ID_SUFFIX).Widgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.innovails.driftloom$(BUNDLE_ID_SUFFIX).Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -670,7 +670,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "net.driftloom.app.DriftLoom$(BUNDLE_ID_SUFFIX).Widgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.innovails.driftloom$(BUNDLE_ID_SUFFIX).Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -687,7 +687,7 @@
 				DEVELOPMENT_TEAM = "$(TEAM_ID)";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.driftloom.app.DriftLoomUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.innovails.driftloomUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -702,7 +702,7 @@
 				DEVELOPMENT_TEAM = "$(TEAM_ID)";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.driftloom.app.DriftLoomUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.innovails.driftloomUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -756,7 +756,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "net.driftloom.app.DriftLoom$(BUNDLE_ID_SUFFIX).Share";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.innovails.driftloom$(BUNDLE_ID_SUFFIX).Share";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

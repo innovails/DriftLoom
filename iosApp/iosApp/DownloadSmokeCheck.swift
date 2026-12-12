@@ -15,13 +15,13 @@ func runDownloadSmokeCheck(_ playback: PlaybackSession) async {
         let ids = manager.records.map(\.id)
         ids.forEach(manager.remove)
         let left = manager.records.count
-        Logger(subsystem: "net.driftloom.app", category: "DriftLoomDownloadSmoke")
+        Logger(subsystem: "com.innovails.driftloom", category: "DriftLoomDownloadSmoke")
             .notice("\(left == 0 ? "PASS" : "FAIL", privacy: .public): cleanup removed \(ids.count - left) of \(ids.count) downloads")
         return
     }
     guard arguments.contains("--download-smoke") || arguments.contains("--download-smoke-verify") else { return }
     playback.player.isMuted = true
-    let log = Logger(subsystem: "net.driftloom.app", category: "DriftLoomDownloadSmoke")
+    let log = Logger(subsystem: "com.innovails.driftloom", category: "DriftLoomDownloadSmoke")
     let manager = DownloadManager.shared
     do {
         for _ in 0..<50 where manager.reconnecting { try await Task.sleep(nanoseconds: 200_000_000) }
