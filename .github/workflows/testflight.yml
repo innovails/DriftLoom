@@ -1,6 +1,6 @@
 name: TestFlight
 
-# Actions → TestFlight → Run workflow. Signs on oat (oat-release runner: sm-signing keychain,
+# Actions → TestFlight → Run workflow. Signs on oat (the oat runner: sm-signing keychain,
 # profiles from iosApp/Configuration/TestFlight.xcconfig) and uploads to App Store Connect app 6840552703.
 # Manual only: this repo is public, so no PR/push from a fork may reach the self-hosted runner.
 on:
@@ -19,7 +19,7 @@ jobs:
 
   testflight:
     needs: ios-checks
-    runs-on: [self-hosted, macOS, release]
+    runs-on: [self-hosted, macOS, oat]
     timeout-minutes: 45
     env:
       BUILD_NUMBER: ${{ github.run_number }}
