@@ -9,7 +9,8 @@ permissions:
 jobs:
   verify:
     runs-on: macos-26
-    timeout-minutes: 30
+    # Three builds (release package, IPA, Mac app) of the app and its vendored YouTubeKit.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - name: Select Xcode
@@ -21,3 +22,5 @@ jobs:
         run: swift build --package-path iosApp/Playback -c release --build-system native
       - name: Verify the unsigned sideload IPA
         run: scripts/build-ios-ipa.sh build/ios-verified
+      - name: Verify the Mac app
+        run: scripts/build-mac-app.sh --unsigned build/mac-verified
