@@ -13,8 +13,8 @@ from urllib.parse import quote, urlsplit
 import zipfile
 
 BUNDLE_ID = "com.innovails.driftloom"
-REPOSITORY = "https://github.com/sk3llo/DriftLoom"
-ASSETS = "https://raw.githubusercontent.com/sk3llo/DriftLoom/main/"
+REPOSITORY = "https://github.com/innovails/DriftLoom"
+ASSETS = "https://raw.githubusercontent.com/innovails/DriftLoom/main/"
 
 
 def https_url(value):

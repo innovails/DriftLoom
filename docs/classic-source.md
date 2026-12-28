@@ -1,8 +1,8 @@
 # Public SideStore and AltStore Classic source
 
-Public source: **https://sk3llo.github.io/DriftLoom/source.json**
+Public source: **https://innovails.github.io/DriftLoom/source.json**
 
-Install links and instructions: **https://sk3llo.github.io/DriftLoom/**
+Install links and instructions: **https://innovails.github.io/DriftLoom/**
 
 Both installers use the same JSON source and unsigned IPA assets from public GitHub releases. The publisher
 needs no Apple Developer membership, signing certificate or notarization. Users sign with their own Apple
