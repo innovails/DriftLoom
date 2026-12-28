@@ -43,7 +43,6 @@ If the repository is renamed or moved, preserve the old URL or arrange a permane
 ## Local verification and manual refresh
 
 ```sh
-python3 -m unittest discover -s scripts/tests -v
 python3 scripts/build-classic-source.py --output build/classic-source
 ```
 

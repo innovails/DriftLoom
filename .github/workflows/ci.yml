@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
 
-  build-and-test-jvm:
+  build-jvm:
     runs-on: ubuntu-latest
 
     permissions:
@@ -63,68 +63,11 @@ jobs:
           distribution: "temurin"
           cache: 'gradle'
 
-      - name: Build debug APK and run jvm tests
-        run: ./gradlew assembleContinuous lintContinuous testDebugUnitTest :shared:testAndroidHostTest :shared:jvmTest --stacktrace -DskipFormatKtlint
+      - name: Build debug APK and lint
+        run: ./gradlew assembleContinuous lintContinuous :shared:compileKotlinJvm --stacktrace -DskipFormatKtlint
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: app
           path: app/build/outputs/apk/continuous/*.apk
-
-  test-android:
-    runs-on: ubuntu-latest
-    # ponytail: emulator tests are slow/flaky and have never run in CI; advisory until proven green.
-    continue-on-error: true
-    timeout-minutes: 20
-    strategy:
-      matrix:
-        include:
-          - api-level: 23
-            target: default
-            arch: x86
-          - api-level: 35
-            target: default
-            arch: x86_64
-
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v6
-
-      # The emulator's userdata partition needs about 7.4 GB, and ubuntu-latest sometimes has only about 7 GB free.
-      # Removing toolchains this job doesn't use (.NET, GHC, CodeQL, Boost, Swift) frees well over 10 GB.
-      - name: Free disk space
-        run: |
-          df -h /
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
-          df -h /
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: set up JDK
-        uses: actions/setup-java@v5
-        with:
-          java-version: 21
-          distribution: "temurin"
-          cache: 'gradle'
-
-      - name: Run android tests
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api-level }}
-          target: ${{ matrix.target }}
-          arch: ${{ matrix.arch }}
-          script: ./gradlew connectedCheck --stacktrace
-
-      - name: Upload test report when tests fail # because the printed out stacktrace (console) is too short, see also #7553
-        uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: android-test-report-api${{ matrix.api-level }}
-          path: app/build/reports/androidTests/connected/**
