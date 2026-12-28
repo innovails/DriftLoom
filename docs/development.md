@@ -22,7 +22,7 @@ match `AppStyle` (iOS) and the `*_youtube_primary_color`/`*_settings_accent_colo
 iOS layout: the iOS app uses iOS's own navigation (a tab bar, system navigation bars with the standard back button,
 `.searchable`, segmented pickers, Done/Cancel in the bar) rather than NewPipe's Android drawer and Material tabs. Keep new
 screens on system components; the violet `AppStyle.bar` is for brand marks, not bar backgrounds.
-`scripts/guide-screenshots.sh` retakes the user-guide screenshots on an iPhone SE simulator. The F-Droid phone
+The F-Droid phone
 screenshots (`fastlane/metadata/android/en-US/images/phoneScreenshots`) are taken by hand from a signed release build
 on an emulator with the demo-mode status bar.
 
@@ -79,14 +79,13 @@ and labeled buttons use iOS 15 APIs. A physical-device build needs your Apple de
 and signing setup; supply these locally rather than committing account identifiers or profiles.
 
 ```sh
-swift test --package-path iosApp/Playback
+swift build --package-path iosApp/Playback
 swift run --package-path iosApp/Playback PlaybackProbe \
   'https://www.youtube.com/watch?v=11-9ZaYiTPE' --seek-60
 swift run --package-path iosApp/Playback BrowseProbe 'NDLS404 SENSOJI' --play
 ```
 
-The tests use a loopback HTTP server for real 403/404 failures and need no external network
-access after dependency resolution. The optional probe uses
+The optional probe uses
 real YouTube requests, starts native playback, seeks to 60 seconds, and verifies progress past
 65 seconds. Without `--seek-60`, it verifies the first three seconds instead. Availability can
 vary with YouTube restrictions or extractor changes.
@@ -128,17 +127,6 @@ without that condition after verification. Never distribute the verification var
 Add --background-smoke to a playback smoke run, wait for DriftLoomBackgroundSmoke: READY,
 bring another app forward, and check that playback advances in the background. This is an explicit
 test operation and is also excluded from normal Release builds.
-
-The shared iosApp scheme includes DriftLoomUITests. Run UI tests on an available simulator
-with an isolated library and opt-in checks, for example:
-
-```sh
-xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
-  -destination 'platform=iOS Simulator,name=iPhone SE (3rd generation),OS=17.5' \
-  CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=DRIFTLOOM_DEVICE_TESTING
-```
-
-Each UI journey uses its own test library and preferences; it never edits the normal library.
 
 The iOS resolver uses [YouTubeKit](https://github.com/alexeichhorn/YouTubeKit), pinned to a
 specific revision in `Package.swift` and the lockfiles. Only local extraction is enabled;

@@ -45,7 +45,7 @@ and open it to install. DriftLoom installs alongside NewPipe; it can't update Ne
 team under *Signing & Capabilities*, and run. No Gradle, Java or Android SDK needed.
 
 ```sh
-swift test --package-path iosApp/Playback
+swift build --package-path iosApp/Playback
 ```
 
 **Android:** JDK 21 and the Android SDK.

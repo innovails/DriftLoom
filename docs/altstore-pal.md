@@ -43,8 +43,6 @@ downloads and settings are not included. See [backup before reinstalling](instal
 ## Verify and archive
 
 ```sh
-swift test --package-path iosApp/Playback -c release --build-system native
-python3 -m unittest discover -s scripts/tests -v
 scripts/build-ios-pal.sh --unsigned
 ```
 
