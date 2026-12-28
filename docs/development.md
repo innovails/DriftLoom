@@ -128,8 +128,9 @@ Add --background-smoke to a playback smoke run, wait for DriftLoomBackgroundSmok
 bring another app forward, and check that playback advances in the background. This is an explicit
 test operation and is also excluded from normal Release builds.
 
-The iOS resolver uses [YouTubeKit](https://github.com/alexeichhorn/YouTubeKit), pinned to a
-specific revision in `Package.swift` and the lockfiles. Only local extraction is enabled;
+The iOS resolver uses [YouTubeKit](https://github.com/alexeichhorn/YouTubeKit), vendored in
+`iosApp/Playback/Vendor/YouTubeKit` at revision e5b7d039 with one change: dubbed audio tracks are kept, and
+DriftLoom picks the original by default (see that folder's `Package.swift`). Only local extraction is enabled;
 its optional remote service is disabled. MIT attribution is included in the app's licenses
 screen. The `StreamResolving` interface allows replacing the extractor independently of the UI.
 Browsing is a separate `Browsing` interface. Its client reads YouTube page data directly and
@@ -243,6 +244,32 @@ Known gaps:
   vertical tab rail on the right; the title menu, menus and sheets work, but the rail's tabs are images to XCTest,
   so the UI tests and screenshot tour can't switch tabs on it yet.
 
+## Mac app (Mac Catalyst)
+
+The iOS app also builds as a Mac app. `scripts/build-mac-app.sh --unsigned` builds a universal (Apple silicon and
+Intel), sandboxed app with the hardened runtime and packages `build/mac-release/DriftLoom-<version>-mac.dmg`.
+Releases ship this ad hoc build, because Developer ID signing and notarization need the paid Apple Developer
+Program; other Macs open it only after the user allows it once (see [install-mac.md](install-mac.md)). The release
+workflow builds it next to the IPA, and the iOS checks build it on every push. With `DRIFTLOOM_MAC_IDENTITY` set to
+a "Developer ID Application" certificate it
+signs for distribution, and `--notarize` with `DRIFTLOOM_NOTARY_PROFILE` (made with
+`xcrun notarytool store-credentials`) uploads the disk image to Apple's notary service and staples the ticket.
+The script checks the signed result: sandboxed app and share extension, hardened runtime, no debugging entitlement,
+both architectures.
+
+Differences from iOS: no Live Activities (the widget extension is built for iOS only), no brightness or volume
+swipes in full screen, and finished HLS downloads are moved from `nsurlsessiond`'s cache, where macOS leaves them,
+into the app's Media folder. The entitlements are `iosApp/DriftLoom-Mac.entitlements` and
+`DriftLoomShare/DriftLoomShare-Mac.entitlements`; `Config.xcconfig` applies them for the Mac SDK only.
+
+Verification on 17 November 2026 (macOS 26.6.2, sandboxed Release build with the hardened runtime and the
+device-testing flags): playback, Picture in Picture, HLS and merged downloads, and the HLS download after a cold
+launch pass. Launch test builds with `open -g -n --stderr <file> <app> --args ...` so they don't take focus;
+`NSLog` results go to that file and `Logger` results to the unified log (`/usr/bin/log stream`; zsh has its own
+`log`). Re-signing a Debug build with the hardened runtime crashes at launch, because Debug splits the code into
+`DriftLoom.debug.dylib`, which library validation then rejects; check Release builds. Not yet checked: the Share
+extension from Safari's share menu, notifications, menus and keyboard shortcuts, and Intel Macs.
+
 ## Repository layout
 
 The project includes the Android app (`app`), shared Kotlin/Compose module (`shared`),
@@ -256,8 +283,10 @@ upstream links and legal attribution also retain their original names.
 ## Implementation status
 
 - Android app rebranded as DriftLoom, including application IDs, resources, and source namespaces.
-- YouTube HTTP 403 recovery: retry eligible videos with the available HLS stream once per queue item.
-- Regression coverage for the playback recovery is included in the Android instrumentation tests.
+- YouTube HTTP 403 recovery, each once per queue item: switch a video to its HLS stream, and fetch its
+  stream details again (when it has no HLS stream, or when HLS is refused too). The HLS stream plays at the
+  selected quality, so the quality selector and the total length stay in the player after the switch. A
+  refusal right at the hand-over to the next queue item is handled for that item, not for the one that ended.
 - iOS 15+ native app with NewPipe-style main menu, configurable home tabs, compact rows, and search history.
   The home toolbar follows NewPipe: the open tab's name on the accent colour, and a fixed row of tab icons
   (pinned channels show their avatar) that scrolls only when there are too many to fit. Customize tabs is in

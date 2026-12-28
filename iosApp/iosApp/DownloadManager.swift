@@ -314,8 +314,14 @@ final class DownloadManager: ObservableObject {
         await completed(transfer, location: output, hls: false)
     }
     /// Remember where an HLS package is being written; persisted so a relaunch by the background session can finish it.
-    fileprivate func hlsLocation(_ transfer: String?, _ location: URL) {
-        guard var record = matching(transfer), let path = DownloadPaths.relativePath(for: location, home: URL(fileURLWithPath: NSHomeDirectory())) else { return }
+    fileprivate func hlsLocation(_ transfer: String?, _ location: URL, finished: Bool = false) {
+        guard var record = matching(transfer) else { return }
+        var location = location
+        #if targetEnvironment(macCatalyst)
+        // macOS leaves finished HLS packages in nsurlsessiond's cache, outside the folders this app manages.
+        if finished, let moved = Self.moveIntoMedia(location, id: record.id) { location = moved }
+        #endif
+        guard let path = DownloadPaths.relativePath(for: location, home: URL(fileURLWithPath: NSHomeDirectory())) else { return }
         record.localPath = path; _ = library.update(record)
     }
     fileprivate func hlsFinished(_ transfer: String?) async {
@@ -324,6 +330,19 @@ final class DownloadManager: ObservableObject {
         }
         await completed(transfer, location: URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(path), hls: true)
     }
+    #if targetEnvironment(macCatalyst)
+    /// Moves a finished HLS package into DriftLoom's Media folder, next to its other downloads.
+    private static func moveIntoMedia(_ package: URL, id: UUID) -> URL? {
+        let media = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+            .appendingPathComponent("Library/Application Support/DriftLoom/Media", isDirectory: true)
+        let target = media.appendingPathComponent(id.uuidString + "-" + UUID().uuidString + ".movpkg", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
+            try FileManager.default.moveItem(at: package, to: target)
+            return target
+        } catch { return nil }
+    }
+    #endif
     fileprivate func completed(_ transfer: String?, location: URL, hls: Bool) async {
         if let part = TransferParts.part(transfer), let base = TransferParts.base(transfer) {
             guard var record = matching(base) else { try? FileManager.default.removeItem(at: location); return }
@@ -393,7 +412,7 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, AVAs
         Task { @MainActor in self.owner?.hlsLocation(assetDownloadTask.taskDescription, location) }
     }
     func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, didFinishDownloadingTo location: URL) {
-        Task { @MainActor in self.owner?.hlsLocation(assetDownloadTask.taskDescription, location) }
+        Task { @MainActor in self.owner?.hlsLocation(assetDownloadTask.taskDescription, location, finished: true) }
     }
     func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, didLoad timeRange: CMTimeRange, totalTimeRangesLoaded loadedTimeRanges: [NSValue], timeRangeExpectedToLoad: CMTimeRange) {
         let duration = timeRangeExpectedToLoad.duration.seconds
@@ -416,7 +435,9 @@ final class DownloadAppDelegate: NSObject, UIApplicationDelegate {
         DownloadNotifier.shared.install()
         FeedRefresher.shared.register()
         CrashReportCollector.shared.start()
+        #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 16.1, *) { DownloadActivityController.shared.start() }
+        #endif
         return true
     }
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
